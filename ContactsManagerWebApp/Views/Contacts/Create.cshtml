@@ -1,0 +1,52 @@
+﻿@model Contact
+@section OptionalCSS {
+    <link rel="stylesheet" href="/css/ContactsManager.css" />
+}
+<h2>ایجاد تماس جدید</h2>
+<form asp-action="CreateContact" asp-controller="Contacts"  method="post" asp-antiforgery="true">
+     <input type="hidden" asp-for="PersonId" />
+    <div class="form-group mb-3">
+        <label for="PreNumber" class="mb-1"> پیش شماره</label>
+        <input asp-for="PreNumber" class="form-control" type="number" />
+        <span asp-validation-for="PreNumber" class="text-danger"></span>
+    </div>
+    <div class="form-group mb-3">
+        <label for="Number" class="mb-1"> شماره</label>
+        <input asp-for="Number" class="form-control" type="number"/>
+        <span asp-validation-for="Number" class="text-danger"></span>
+    </div>
+    <div class="form-group mb-3">
+        <label for="Type" class="mb-1">نوع تماس</label>
+        
+       <select asp-for="Type" class="form-select" asp-items="Html.GetEnumSelectList<ContactType>()">
+           <option value="">انتخاب کنید</option>
+       </select>
+      @*  <select asp-for="Type" class="form-select">
+           <option value="">انتخاب کنید</option>
+            <option value="1">تلفن ثابت</option>
+            <option value="2">تلفن همراه</option>
+       </select> *@
+        <span asp-validation-for="Type" class="text-danger"></span>
+    </div>
+    <div class="form-group mb-3">
+        <label for="Description" class="mb-1">توضیحات</label>
+        <input asp-for="Description" class="form-control" />
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+   
+    <button type="submit" class="btn btn-primary">ذخیره</button>
+    @* تا اعتبارسنجی انجام نشود: *@
+    <a asp-action="PersonContacts" asp-controller="Contacts" class="btn btn-secondary">بازگشت</a>
+   
+</form>
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger mt-3">
+        @Html.Raw(ViewBag.Error.Replace("\n", "<br>"))
+    </div>
+}
+@section Scripts {
+    <script src=" /js/ContactsManager.js" asp-append-version="true"></script>
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}
+

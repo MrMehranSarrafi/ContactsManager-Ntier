@@ -1,0 +1,120 @@
+﻿@model List<Person>
+
+@{
+    ViewData["Title"] = "گزارش اشخاص و تماس‌ها";
+}
+
+@section OptionalCSS {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .person-header {
+            background-color: #f8f9fa;
+            border-left: 4px solid #007bff;
+            font-weight: bold;
+        }
+
+        .contact-row:hover {
+            background-color: rgba(0, 123, 255, 0.05);
+        }
+
+        .contact-type-badge {
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
+
+        .landline-badge {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .mobile-badge {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .no-contacts {
+            color: #6c757d;
+            font-style: italic;
+        }
+    </style>
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">
+        <i class="bi bi-file-earmark-text"></i> @ViewData["Title"]
+    </h2>
+
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>ردیف</th>
+                    <th>نام</th>
+                    <th>نام خانوادگی</th>
+                    <th>کد ملی</th>
+                    <th>تماس‌ها</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    var person = Model[i];
+                    <tr class="person-header">
+                        <td>@(i + 1)</td>
+                        <td>@person.FirstName</td>
+                        <td>@person.LastName</td>
+                        <td>@person.NationalCode</td>
+                        <td>
+                            @if (person.Contacts.Any())
+                            {
+                                <span>@person.Contacts.Count تماس</span>
+                            }
+                            else
+                            {
+                                <span class="no-contacts">بدون تماس</span>
+                            }
+                        </td>
+                    </tr>
+
+                    if (person.Contacts.Any())
+                    {
+                        foreach (var contact in person.Contacts)
+                        {
+                            <tr class="contact-row">
+                                <td></td>
+                                <td colspan="3"></td>
+                                <td>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span>@contact.Number</span>
+                                            <span class="contact-type-badge @(contact.Type == ContactType.Landline ? "landline-badge" : "mobile-badge") ms-2">
+                                                @(contact.Type == ContactType.Landline ? "تلفن ثابت" : "تلفن همراه")
+                                            </span>
+                                            @if (!string.IsNullOrEmpty(contact.Description))
+                                            {
+                                                <span class="text-muted ms-2">(@contact.Description)</span>
+                                            }
+                                        </div>
+                                        <div>
+                                            @* <a asp-controller="Contacts" asp-action="Edit" asp-route-id="@contact.Id"
+                                               class="btn btn-sm btn-outline-primary me-1" title="ویرایش">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form asp-controller="Contacts" asp-action="DeleteContact" asp-route-id="@contact.Id" asp-route-personId="@person.Id" method="get" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                        onclick="return confirm('آیا از حذف این تماس مطمئن هستید؟')" title="حذف">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form> *@
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

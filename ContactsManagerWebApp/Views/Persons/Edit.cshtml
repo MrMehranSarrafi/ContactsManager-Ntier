@@ -1,0 +1,120 @@
+﻿@using ContactsManager.ServiceContract
+@using Newtonsoft.Json
+@model Person
+
+@section OptionalCSS {
+    <link rel="stylesheet" href="/css/ContactsManager.css" asp-append-version="true" />
+    <!-- Add Toast Notification CSS -->
+    <style>
+        .toast {
+            z-index: 9999;
+        }
+
+        .toast-header {
+            font-weight: bold;
+        }
+    </style>
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h2 class="mb-0">ویرایش اطلاعات شخص</h2>
+    </div>
+    <div class="card-body">
+        @{
+            var operationResult = TempData["result"] != null
+            ? JsonConvert.DeserializeObject<OperationResult>(TempData["result"].ToString())
+            : null;
+        }
+
+        @if (operationResult != null)
+        {
+            <div class="toast" role="alert" aria-live="assertive" aria-atomic="true" data-delay="3000"
+                 style="position: fixed; bottom: 20px; left: 20px; min-width: 300px;">
+                <div class="toast-header">
+                    <strong class="me-auto">@(operationResult.Success ? "موفقیت" : "خطا")</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+                <div class="toast-body bg-@(operationResult.Success ? "success" : "danger") text-white">
+                    <i class="fas @(operationResult.Success ? "fa-check-circle" : "fa-exclamation-circle") me-2"></i>
+                    @operationResult.Message
+                </div>
+            </div>
+        }
+
+        <form asp-action="Edit" method="post" asp-antiforgery="true">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label asp-for="FirstName" class="form-label">نام</label>
+                        <input asp-for="FirstName" class="form-control" placeholder="نام را وارد کنید" />
+                        <span asp-validation-for="FirstName" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label asp-for="LastName" class="form-label">نام خانوادگی</label>
+                        <input asp-for="LastName" class="form-control" placeholder="نام خانوادگی را وارد کنید" />
+                        <span asp-validation-for="LastName" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group mb-4">
+                <label asp-for="NationalCode" class="form-label">کد ملی</label>
+                <input asp-for="NationalCode" class="form-control"
+                       placeholder="کد ملی 10 رقمی را وارد کنید"
+                       title="کد ملی باید 10 رقم باشد"
+                       maxlength="10"
+                       oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" />
+                <span asp-validation-for="NationalCode" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="fas fa-save me-2"></i>ذخیره تغییرات
+                </button>
+                <a asp-action="Index" asp-controller="Persons" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-right me-2"></i>بازگشت به لیست
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="/js/ContactsManager.js" asp-append-version="true"></script>
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <!-- Font Awesome for icons -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Initialize toast notifications
+            $('.toast').toast({
+                delay: 5000,
+                animation: true
+            }).toast('show');
+
+            // Close button functionality
+            $('.toast .btn-close').click(function() {
+                $(this).closest('.toast').toast('hide');
+            });
+
+            // Auto-hide toast after delay
+            setTimeout(function() {
+                $('.toast').toast('hide');
+            }, 5000);
+
+            // National code validation
+            $('#NationalCode').on('input', function() {
+                if (this.value.length > 10) {
+                    this.value = this.value.slice(0, 10);
+                }
+            });
+        });
+    </script>
+}
